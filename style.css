@@ -1,0 +1,54 @@
+@font-face{font-family:vaz;src:url(vazir.woff2);font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#142e32;background:radial-gradient(ellipse at 85% 40%,#dff4ec88,transparent 52%),#f5f7f6;font:15px vaz,Tahoma,sans-serif;min-height:100vh}
+header,main{width:min(1100px,92%);margin:auto}
+header,nav,header strong,button,a,.line,b,footer,footer span,.actions,.controls{display:flex;align-items:center;gap:9px}
+header,footer,.line{justify-content:space-between}
+header{height:87px;border-bottom:1px solid #dbe4e0}
+header strong{font-size:25px;font-weight:900}
+a,button{font:inherit;color:inherit;text-decoration:none;background:transparent;border:0;cursor:pointer;justify-content:center;padding:9px;border-radius:12px;transition:.2s}
+svg{width:20px;height:20px;flex:none}
+nav a{border:1px solid #d9e1de;background:#fff}
+button:hover:not(:disabled),nav a:hover{background:#e0eee9}
+button:disabled{opacity:.54;cursor:default}
+[hidden]{display:none!important}
+h1{font-size:clamp(33px,4vw,49px);margin:clamp(32px,6vh,72px) 0 0;font-weight:900;letter-spacing:-1.6px}
+em{color:#008262;font-style:normal}
+.intro{color:#536967;margin:4px 0 28px;font-size:16px}
+section{display:grid;grid-template-columns: .92fr 1.08fr;gap:22px}
+article{min-width:0;display:flex;flex-direction:column;min-height:405px;border-radius:26px;padding:28px;box-shadow:0 12px 34px #163d3610}
+.studio{color:white;background:radial-gradient(ellipse at 55% 49%,#164346 0%,transparent 66%),#0c252b;overflow:hidden}
+b{font-weight:750;font-size:18px}
+.line svg{color:#079373;width:23px;height:23px}
+.studio svg{color:#7ef2cd}
+small{font-size:13px;color:#627674}
+.studio small{color:#bee2dc}
+#timer{text-align:center;font:500 46px/1.2 Consolas,monospace;letter-spacing:1px;margin:30px 0 0}
+canvas{width:calc(100% + 56px);height:142px;margin:0 -28px}
+#status,#dl{text-align:center;color:#b1cec9;font-size:13px;overflow-wrap:anywhere}
+#status:before{content:"";display:inline-block;background:#76f7c5;width:7px;height:7px;border-radius:50%;margin-left:8px;box-shadow:0 0 10px #70f5c388}
+progress{accent-color:#64efbf;width:90px}
+.controls{margin-top:auto;padding-top:24px;gap:12px}
+.controls button{height:54px;font-size:16px;font-weight:700;flex:1;border:1px solid #527072;border-radius:15px}
+.studio button:hover:not(:disabled){background:#25474b}
+#mic{color:#092e2b;background:#7ef6c7;border:0}
+#mic:hover{background:#a5ffdb}
+#mic:before{content:"";width:21px;height:21px;background:currentColor;mask:url(mic.svg) center/contain no-repeat}
+#mic.on{background:#ffa497;color:#3e1613}
+#mic.on:before{mask:none;border-radius:3px;width:14px;height:14px}
+#player{display:none;direction:ltr;width:100%;max-height:240px;margin-top:18px;border-radius:15px}
+#save{font-size:13px;margin-top:7px}
+.paper{background:white;border:1px solid #dde6e2}
+.paper .line{padding-bottom:18px;border-bottom:1px solid #e5ece9}
+#out{flex:1;position:relative;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;max-height:48vh;line-height:2.1;padding:18px 0;font-size:18px;min-height:200px}
+.empty{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:17px;font-size:15px;color:#718480}
+.empty:before{content:"";width:90px;height:76px;background:url(paper.svg) center/contain no-repeat}
+.tail{color:#708582}.w.click{cursor:pointer}.w.click:hover,.w.now{background:#a6f6d9;border-radius:4px}
+.actions{border-top:1px solid #e5ece9;padding-top:18px}
+.actions button{font-weight:600;font-size:14px;padding:10px 13px;background:#f0f5f3}
+#clear{margin-right:auto;background:transparent;color:#866562}#clear:hover{background:#fff1ee}
+footer{font-size:13px;color:#556c68;margin:22px 0 38px}
+footer a{font:13px Arial;gap:5px}
+dialog{border:0;max-width:min(440px,93vw);border-radius:24px;padding:28px;line-height:2;color:inherit}dialog button{float:left;font-size:26px}dialog::backdrop{background:#001c2399}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:16px}article{padding:20px;min-height:320px}canvas{height:105px}#timer{margin-top:16px;font-size:38px}header{height:70px}h1{margin-top:22px}.intro{font-size:14px;margin-bottom:18px}footer{flex-direction:column}.controls button{font-size:14px;padding:6px}.actions button{padding:9px}.actions{gap:4px}}
+select{display:none!important}

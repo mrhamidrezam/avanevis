@@ -1,4 +1,4 @@
-@font-face{font-family:v;src:url(vazir.woff2);font-weight:100 900;font-display:swap}
+@font-face{font-family:v;src:url(Estedad.woff2);font-weight:100 900;font-display:swap}
 :root{--bg:#f6f6fb;--card:white;--ink:#201f35;--mut:#696c82;--line:#e5e5ef;--tint:#efeefe;--vio:#6247e7;--soft:#f6f6fa;--side:260px;color-scheme:light}
 [data-theme=dark]{--bg:#11121c;--card:#1c1d2c;--ink:#f0efff;--mut:#aaaec9;--line:#33354b;--tint:#312d50;--vio:#b0a0ff;--soft:#252538;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.7 v,Arial,sans-serif}
@@ -10,7 +10,7 @@ input,textarea,select{min-width:0;background:var(--card);border:1px solid var(--
 .primary,.primary:hover:not(:disabled){background:#6547e8;color:white;box-shadow:0 3px 6px #5d42d51f;padding:10px 17px}.primary:hover:not(:disabled){background:#5233cf}
 .between{justify-content:space-between}.center{justify-content:center}.mobile,[hidden]{display:none!important}
 aside{width:var(--side);height:100dvh;position:fixed;right:0;top:0;background:var(--card);border-left:1px solid var(--line);padding:0 18px;display:flex;flex-direction:column;z-index:5}
-.brand{font-size:25px;letter-spacing:-1px;font-weight:950;height:84px;gap:11px}
+.brand{font-size:25px;letter-spacing:-1px;font-weight:900;height:84px;gap:11px}
 .brand small{background:var(--tint);padding:1px 8px;border-radius:7px;letter-spacing:0;font-size:12px;color:var(--vio)}
 #new{font-size:15px;margin:9px 0 25px;min-height:46px}
 aside .between{padding-inline:5px;color:var(--mut);font-size:13px}
@@ -76,3 +76,64 @@ dialog::backdrop,#shade{background:#110d2a75;backdrop-filter:blur(4px)}#shade{in
 @media(max-width:1100px){#dual b{display:none}}
 @media(max-width:730px){.inputs{flex-wrap:wrap}.inputs>.row{width:100%;justify-content:space-between}#modes{flex:1;justify-content:space-around}#dual{height:39px;padding:7px 11px;flex:1}#compute{margin:0;gap:4px;padding:4px 6px}#compute svg{display:none}#clock{font-size:17px}.top{align-items:flex-start;gap:6px}#state{font-size:12px}.top .row{gap:5px}#dual b{display:block}#review{font-size:12px;padding:4px 7px}.foot .row{gap:2px}}
 @media(max-width:405px){#dual b{display:none}.foot #paste svg{display:none}}
+
+/* 2.2 */
+body{font-feature-settings:"kern" 1}
+.brand{letter-spacing:-.7px}
+#studio.downloading .top,#studio.downloading .ctl,#studio.downloading progress{display:none}
+#studio.downloading #wave{opacity:.17}
+#transfer{width:min(540px,100%);margin:auto;animation:rise .25s ease-out}
+#dlTitle{font-size:15px;font-weight:650}
+#dlPercent{font-size:23px;color:#b6fff1}
+.dlTrack{height:9px;border-radius:8px;background:#ffffff2b;margin:12px 0;overflow:hidden}
+#dlFill{height:100%;border-radius:8px;background:linear-gradient(90deg,#92faca,#91a7ff,#d6baff);transition:width .3s ease-out}
+.metrics{color:#ede8ff;font-size:13px;font-variant-numeric:tabular-nums}
+#dlRate{color:#a4ffe5}
+#studio.downloading{justify-content:center}#studio.downloading #transfer{padding-bottom:3px}
+#transfer .center{margin-top:21px}
+#transfer button{min-width:96px;border-radius:30px;border:1px solid #ffffff47;padding:7px 16px}
+#dlAction{background:white;color:#382775}
+#dlCancel:hover{background:#ffffff21;color:white}
+.partial{display:block;color:var(--vio)}
+#guide:not([hidden])~*{display:none}
+.walk{display:flex;align-items:center;flex-direction:column;gap:6px;text-align:center;color:var(--mut);padding:6px;animation:rise .27s ease-out}
+.walk b{font-size:17px;color:var(--ink)}
+.guideIcon{display:grid;place-items:center;width:52px;height:52px;border-radius:17px;margin-bottom:3px;background:linear-gradient(145deg,#927bfc,#5837de);color:white;box-shadow:0 6px 17px #7453dd2b;transform:rotate(-6deg)}
+.guideIcon svg{width:27px;height:27px;stroke-width:1.7;transform:rotate(6deg)}
+.guideNav{gap:18px;margin-top:6px}
+.guideNav>div{display:flex;gap:5px}.guideNav i{height:6px;width:6px;border-radius:8px;background:var(--line)}.guideNav .here{width:17px;background:var(--vio)}
+.guideNav button{font-size:13px;min-width:78px}
+#nextGuide{color:var(--vio);background:var(--tint)}#nextGuide svg{width:16px}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes breathe{50%{box-shadow:0 0 0 8px #ff6f9422}}
+@media(prefers-reduced-motion:no-preference){
+ dialog[open],#toast,.project.selected{animation:rise .21s ease-out}
+ button:active:not(:disabled){transform:scale(.97)}
+ #record{transition:transform .2s,box-shadow .2s}
+ #record:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 6px 25px #d4c4ff52}
+ .recording #state:before{animation:breathe 1.45s infinite}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+@media(max-width:730px){
+ .guideIcon{width:40px;height:40px;border-radius:13px}.guideIcon svg{width:22px;height:22px}.walk b{font-size:15px}
+ .walk{font-size:12px;line-height:1.8}.guideNav{margin-top:1px}.guideNav button{min-height:40px}
+ .guideNav{gap:9px}
+ #empty{padding:0 10px}#editor{min-height:222px}
+ #dlTitle{font-size:13px}#dlPercent{font-size:19px}.metrics{font-size:11px}
+ .inputs>.row{gap:7px}.inputs button,#lang{min-height:42px}#dual{font-size:13px;padding:6px 9px}
+ #dual b{font:500 10px v;display:block}.lang{padding:0 6px}.lang select{font-size:13px}
+ .tools button{min-width:33px;min-height:42px;padding:5px}
+ .tabs button{font-size:13px;gap:5px}
+ #media{position:sticky;top:4px;z-index:2}.player{gap:5px}#media:has(#preview:not([hidden])){position:static}
+ .foot{height:56px}.foot button{min-height:38px}
+ header{padding-top:env(safe-area-inset-top)}
+ .wrap,#sidebottom{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ dialog{max-height:90dvh;padding:16px}input,textarea,#modal select{font-size:16px}
+ .seg .stamp{min-height:36px}.editseg{min-height:38px}
+ #help{display:flex!important}#title{max-width:33vw}
+ #toast{font-size:13px;bottom:max(16px,env(safe-area-inset-bottom))}
+}
+@media(max-width:440px){.tabs svg{display:none}#dual{gap:4px}.inputs .lang svg{display:none}#record{min-height:48px}}
+@media(max-width:365px){#dual svg,#help{display:none!important}#dual{padding:6px}.tools button{min-width:30px}.metrics{font-size:10px;gap:3px}#rename{font-size:13px}.guideNav button{min-width:68px}}
+@media(max-width:1100px) and (min-width:731px){.inputs{flex-wrap:wrap;gap:11px}.inputs button{font-size:13px}}
+@media(min-width:731px){#dual b{font:550 11px v}}

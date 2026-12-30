@@ -123,22 +123,6 @@ on('replace',()=>{const q=$('query').value;if(q){transform(t=>t.replaceAll(q,$('
 let worker,engineLang,waiting,task=null,canceled=false,aborter,amplitude=0;
 function state(t){$('state').textContent=t}
 function progress(t,p){state(t);$('progress').hidden=false;if(p==null)$('progress').removeAttribute('value');else $('progress').value=p}
-async function downloadModel(l){
- const path=modelPath(l),cache=window.caches?await caches.open(cachesName):null;
- let res=await cache?.match(path);
- if(!res){
-  progress('دریافت مدل '+models[modelKey(l)]+'…',0);
-  aborter=new AbortController();
-  const net=await fetch(path,{signal:aborter.signal});
-  if(!net.ok)throw Error('دانلود مدل ناموفق بود.');
-  const reader=net.body.getReader(),len=+net.headers.get('Content-Length'),parts=[];let n=0;
-  while(true){const {done,value}=await reader.read();if(done)break;n+=value.length;parts.push(value);progress('دریافت مدل · '+bytes(n),len?n/len:null)}
-  if(n<10000000||len&&len!==n)throw Error('دریافت مدل ناقص بود.');
-  res=new Response(new Blob(parts));
-  try{await cache?.put(path,res.clone())}catch{notify('فضای کافی برای نگهداری مدل موجود نیست.')}
- }
- return res
-}
 async function unpack(res){
  if(!res.ok)throw Error('دریافت فایل موتور ممکن نشد.');
  const b=await res.arrayBuffer(),v=new Uint8Array(b);
@@ -151,7 +135,7 @@ function ask(type,body,transfer=[]){return new Promise((resolve,reject)=>{waitin
 async function engine(){
  const l=opt.lang,key=[l,dualMode(),maxThreads(),opt.strategy].join('|');if(profile===key&&worker)return;
  resetEngine();state('آماده‌سازی موتور…');
- const model=await downloadModel(l);if(canceled)throw Error('لغو شد');
+ const [model,enModel]=await downloadGroup(dualMode()?[l,'en']:[l]);if(canceled)throw Error('لغو شد');
  progress('بارگذاری مدل…');
  const split=dualMode()&&opt.strategy==='parallel',n=split?Math.ceil(maxThreads()/2):maxThreads();
  const [rt,buf]=await Promise.all([runtime(n),unpack(model)]);
@@ -169,7 +153,7 @@ async function engine(){
  actual=(await ask('ready',{type:'init',...rt})).threads;
  await ask('loaded',{type:'model',file:lKey(),buf},[buf]);engineLang=modelKey(l);
  if(dualMode()){
-  try{await prepareDual(split?Math.max(1,maxThreads()-n):n)}
+  try{await prepareDual(split?Math.max(1,maxThreads()-n):n,enModel)}
   catch(e){dropDual();if(canceled)throw e;notify('مدل کمکی در دسترس نیست. تبدیل فقط با فارسی انجام می‌شود.')}
  }
  if(canceled)throw Error('لغو شد');
@@ -201,7 +185,7 @@ function lock(flag){
  for(const id of ['play','track','rate','skip'])$(id).style.pointerEvents=flag?'none':'';
  busy=flag;all('#dual,#compute,#new,#rename,#settings,#quick,#lang,#modes button,#paste,#more,#backup,#export,#replace,#burn,#history button,#substyle,#folder').forEach(el=>el.disabled=flag);
  $('cancel').hidden=!flag;$('record').disabled=flag;$('hint').hidden=flag;$('progress').hidden=true;
- if(flag){document.body.classList.remove('focus');toggleSide(false);canceled=false;player.pause();flush();$('speed').textContent='';$('replacebar').hidden=true}
+ if(flag){if(!$('guide').hidden)endGuide();document.body.classList.remove('focus');toggleSide(false);canceled=false;player.pause();flush();$('speed').textContent='';$('replacebar').hidden=true}
  else{$('enPreview').textContent='';task=null;$('live').textContent='';$('pause').hidden=true;$('studio').classList.remove('recording');setMode(mode);$('clock').textContent=fmt(doc.duration)}
  render()
 }
@@ -420,7 +404,7 @@ function editSegment(i){
  const rows=await recognize(x,v.start);if(rows.length&&!canceled)update(rows);else notify('متن قبلی حفظ شد.')}catch(e){failure(e)}finally{lock(false)}})
 }
 on('substyle',()=>{
- show('ظاهر زیرنویس','<label>اندازه<input type="range" id="size" min="12" max="42" value="'+opt.font+'"></label><label>رنگ<input type="color" id="color" value="'+opt.color+'"></label><label>فونت<select id="fontStyle"><option value="v">وزیرمتن</option><option value="Tahoma">Tahoma</option><option value="serif">Serif</option></select></label><label>واژه‌به‌واژه<input id="word" type="checkbox"></label><p>در بخش‌های ویرایش‌شده متن کامل بخش نمایش داده می‌شود.</p><button id="apply" class="primary">تأیید</button>');
+ show('ظاهر زیرنویس','<label>اندازه<input type="range" id="size" min="12" max="42" value="'+opt.font+'"></label><label>رنگ<input type="color" id="color" value="'+opt.color+'"></label><label>فونت<select id="fontStyle"><option value="v">استعداد</option><option value="Tahoma">Tahoma</option><option value="serif">Serif</option></select></label><label>واژه‌به‌واژه<input id="word" type="checkbox"></label><p>در بخش‌های ویرایش‌شده متن کامل بخش نمایش داده می‌شود.</p><button id="apply" class="primary">تأیید</button>');
  $('word').checked=opt.word;$('fontStyle').value=opt.fontStyle;
  on('apply',()=>{Object.assign(opt,{font:+$('size').value,color:$('color').value,word:$('word').checked,fontStyle:$('fontStyle').value});prefs();modal.close();sync()})
 });
@@ -446,11 +430,11 @@ async function settings(){
  const cache=await caches.open(cachesName);if(!$('downloads'))return;
  $('cacheInfo').textContent=serviceReady?'صفحه برای اجرای آفلاین ذخیره شده است. مدل زبان موردنظر را هم دریافت کنید.':'ذخیرهٔ صفحهٔ آفلاین هنوز تأیید نشده است.';
  for(const [l,label] of Object.entries(models)){
-  const r=await cache.match(modelPath(l));if(!$('downloads'))return;
+  const r=await cache.match(modelPath(l)),received=r?0:await partialSize(l).catch(()=>0);if(!$('downloads'))return;
   const row=document.createElement('div');row.className='row between';row.style.margin='10px 0';
-  row.innerHTML='<span>'+label+'</span><button>'+(r?'حذف':'دریافت')+' · '+({fa:36,ar:31,'en-ru-uk':33})[l]+' MB</button>';
+  row.innerHTML='<span>'+label+(received?'<small class=partial>'+fa(Math.floor(received/specs[l][0]*100))+'٪ ذخیره شده</small>':'')+'</span><button>'+(r?'حذف':received?'ادامه':'دریافت')+' · '+({fa:36,ar:31,'en-ru-uk':33})[l]+' MB</button>';
   row.lastElementChild.onclick=async()=>{
-   if(r){await cache.delete(modelPath(l));resetEngine();updateBadge();settings();return}
+   if(r){await cache.delete(modelPath(l));await removePartial(l,await safeCache(partStore));resetEngine();updateBadge();settings();return}
    modal.close();lock(true);
    try{await downloadModel(l);if(await cache.match(modelPath(l)))notify('مدل ذخیره شد')}catch(e){failure(e)}finally{lock(false)}
   };
@@ -458,7 +442,7 @@ async function settings(){
  }
 }
 on('settings',settings);on('quick',settings);
-function help(){show('راهنمای آوانویس','<p>۱. زبان را انتخاب کنید. برای اولین استفاده حدود ۳۶ مگابایت مدل فارسی دانلود می‌شود. هر ضبط یا فایل یک پروژهٔ جداگانه می‌سازد.</p><p>۲. در حالت صدای سیستم، تب مرورگر و گزینهٔ اشتراک صدای آن را انتخاب کنید. ویدیوی صفحه ضبط نمی‌شود.</p><p>۳. روی واژه بزنید تا از همان لحظه پخش شود. برای ویرایش مستقیم در متن تایپ کنید. با تغییر متن، زمان کل بخش حفظ می‌شود و زمان تک‌واژه‌ها کنار می‌رود. از منوی سه‌نقطهٔ هر بخش می‌توان آن را دوباره تشخیص داد.</p><p>۴. پروژه‌ها فقط در این مرورگرند. ذخیرهٔ فایل اصلی را از تنظیمات روشن کنید. پیش از پاک کردن داده‌های مرورگر، پشتیبان بگیرید. خروجی PDF از پنجرهٔ چاپ گرفته می‌شود.</p><p>با Space پخش را کنترل کنید یا ضبط سریع را در تنظیمات فعال کنید. برای خروج از نمای تمرکز Esc بزنید.</p><a href="https://github.com/mrhamidrezam/avanevis">کد و مجوزها ↗</a>')}
+function help(){show('راهنمای آوانویس','<button class="primary" id="showGuide">مرور راهنمای شروع</button><p>۱. زبان را انتخاب کنید. برای اولین استفاده حدود ۳۶ مگابایت مدل فارسی دانلود می‌شود. هر ضبط یا فایل یک پروژهٔ جداگانه می‌سازد.</p><p>۲. در حالت صدای سیستم، تب مرورگر و گزینهٔ اشتراک صدای آن را انتخاب کنید. ویدیوی صفحه ضبط نمی‌شود.</p><p>۳. روی واژه بزنید تا از همان لحظه پخش شود. برای ویرایش مستقیم در متن تایپ کنید. با تغییر متن، زمان کل بخش حفظ می‌شود و زمان تک‌واژه‌ها کنار می‌رود. از منوی سه‌نقطهٔ هر بخش می‌توان آن را دوباره تشخیص داد.</p><p>۴. پروژه‌ها فقط در این مرورگرند. ذخیرهٔ فایل اصلی را از تنظیمات روشن کنید. پیش از پاک کردن داده‌های مرورگر، پشتیبان بگیرید. خروجی PDF از پنجرهٔ چاپ گرفته می‌شود.</p><p>با Space پخش را کنترل کنید یا ضبط سریع را در تنظیمات فعال کنید. برای خروج از نمای تمرکز Esc بزنید.</p><a href="https://github.com/mrhamidrezam/avanevis">کد و مجوزها ↗</a>');on('showGuide',()=>{modal.close();toggleSide(false);guide(0,true)})}
 on('help',help);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvent=e;$('install').hidden=false});
 async function install(){if(installEvent){await installEvent.prompt();installEvent=null;$('install').hidden=true}else show('نصب آوانویس','<p>در Chrome یا Edge گزینهٔ Install را از منوی مرورگر انتخاب کنید. در Safari آیفون، در منوی اشتراک‌گذاری Add to Home Screen را بزنید.</p>')}
@@ -467,7 +451,7 @@ async function offline(){
  if(!navigator.serviceWorker)return;
  try{
   await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});await navigator.serviceWorker.ready;
-  serviceReady=await caches.has('avanevis-shell-211')&&!!(await (await caches.open('avanevis-shell-211')).match('index.html'));
+  serviceReady=await caches.has('avanevis-shell-220')&&!!(await (await caches.open('avanevis-shell-220')).match('index.html'));
   if(serviceReady&&!crossOriginIsolated&&navigator.serviceWorker.controller&&!sessionStorage.avaIsolated&&!busy&&!doc.rows.length&&!modal.open&&document.visibilityState==='visible'){
     sessionStorage.avaIsolated='1';location.reload();return
   }
@@ -475,7 +459,7 @@ async function offline(){
  }catch(e){console.warn(e)}
 }
 let burning=false;
-opt.threaded??=true;setupDual();themeIcon();setMode('mic');render();historyList();init();offline();
+opt.threaded??=true;setupDual();themeIcon();setMode('mic');render();historyList();init();offline();if(!localStorage.avaGuide22)guide(0);
 async function speakers(){
  show('گروه‌بندی گویندگان · آزمایشی','<p>بخش‌ها بر اساس زیر و بمی و ویژگی‌های صوتی گروه‌بندی می‌شوند. این تخمین برای صدای هم‌زمان، نویز و جمله‌های کوتاه خطا دارد. تعداد گویندگان را خودتان انتخاب و برچسب هر بخش را بازبینی کنید.</p><label>تعداد گویندگان<select id="num"><option>2</option><option>3</option><option>4</option></select></label><button class="primary" id="group">گروه‌بندی روی دستگاه</button><button id="ungroup">حذف برچسب‌ها</button><p id="reason"></p>');
  if(!blob||doc.rows.length<2){$('group').disabled=true;$('reason').textContent='برای تحلیل، فایل صدا و دست‌کم دو بخش متن لازم است.'}
@@ -489,4 +473,24 @@ async function speakers(){
    if(!canceled){snapshot();doc.rows.forEach((r,i)=>r.speaker='گوینده '+fa(groups[i]+1));save();notify('برچسب‌های تقریبی را از منوی هر بخش ویرایش کنید.')}
   }catch(e){failure(e)}finally{w.terminate();lock(false)}
  })
+}
+
+function endGuide(){
+ $('guide').hidden=true;
+ localStorage.avaGuide22='1';
+}
+function guide(i,inModal=false){
+ const steps=[
+  ['mic','از صدای خودتان شروع کنید','«شروع ضبط» را بزنید یا از بخش «فایل» صدا و ویدیو انتخاب کنید.'],
+  ['cloud-download','یک بار دانلود، بعد آفلاین','مدل فارسی حدود ۳۶ مگابایت است. اگر دانلود قطع شد، از تنظیمات ادامه دهید.'],
+  ['audio-lines','بشنوید، ویرایش کنید و خروجی بگیرید','برای پخش روی واژه بزنید. متن را همان‌جا ویرایش کنید و از «خروجی» فایل بگیرید.']
+ ];
+ const [glyph,title,info]=steps[i];
+ const body='<div class="walk"><span class="guideIcon">'+icon(glyph)+'</span><b>'+title+'</b><span>'+info+'</span><div class="row center guideNav">'+
+  '<button id="skipGuide">'+(i?'قبلی':'رد کردن')+'</button><div aria-label="مرحله '+fa(i+1)+' از ۳">'+steps.map((_,j)=>'<i class="'+(i===j?'here':'')+'"></i>').join('')+
+  '</div><button id="nextGuide">'+(i===2?'تمام':'بعدی')+icon('arrow-left')+'</button></div></div>';
+ if(inModal){endGuide();show('شروع کار با آوانویس',body)}
+ else{$('guide').hidden=false;$('guide').innerHTML=body;icons()}
+ on('nextGuide',()=>{if(i===2){endGuide();if(inModal)modal.close()}else guide(i+1,inModal)});
+ on('skipGuide',()=>{if(i)guide(i-1,inModal);else{endGuide();if(inModal)modal.close()}})
 }

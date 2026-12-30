@@ -1,5 +1,5 @@
-const shell='avanevis-shell-211';
-const files=['./','index.html','style.css','engine.js','helper.js','lid.js','dual.js','tinyasr-mt.wasm','models/tinylid.bin.gz','ui.js','formats.js','fflate.js','lucide.js','mark.svg','vazir.woff2','paper.svg','app.webmanifest','icon192.png','icon512.png','tinyasr.wasm','capture.js','speakers.js','models/tinypar.tpar.gz','models/silero_vad.onnx.gz'];
+const shell='avanevis-shell-220';
+const files=['./','index.html','style.css','engine.js','helper.js','lid.js','dual.js','tinyasr-mt.wasm','models/tinylid.bin.gz','ui.js','formats.js','fflate.js','lucide.js','mark.svg','Estedad.woff2','downloads.js','paper.svg','app.webmanifest','icon192.png','icon512.png','tinyasr.wasm','capture.js','speakers.js','models/tinypar.tpar.gz','models/silero_vad.onnx.gz'];
 self.oninstall=e=>e.waitUntil((async()=>{
  const c=await caches.open(shell);await c.addAll(files.map(f=>new Request(f,{cache:'reload'})));await self.skipWaiting()
 })());

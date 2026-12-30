@@ -26,14 +26,14 @@ function channel(script){
 }
 let english,lid,langIDs,auxCount=0;
 function dropDual(){english?.close();lid?.close();english=lid=null;auxCount=0}
-async function prepareDual(n){
+async function prepareDual(n,enModel){
  const en=english=channel('engine.js'),det=lid=channel('lid.js');
  const [rt,model]=await Promise.all([runtime(n),fetch('models/tinylid.bin.gz').then(unpack)]);
  const info=await det.request('ready',{type:'init',wasm:rt.wasm,threads:1,model});
  langIDs=['en','fa'].map(l=>info.langs.indexOf(l));
  if(langIDs.includes(-1))throw Error('زبان پیدا نشد');
  auxCount=(await en.request('ready',{type:'init',...rt})).threads;
- const buf=await unpack(await downloadModel('en'));
+ const buf=await unpack(enModel);
  await en.request('loaded',{type:'model',file:'en-ru-uk',buf},[buf])
 }
 async function englishPass(x){
@@ -59,7 +59,7 @@ function updateBadge(){
 function setupDual(){
  opt.strategy=opt.strategy||'selective';
  updateBadge();on('review',review);
- on('dual',()=>{if(busy)return;opt.dual=!opt.dual;resetEngine();prefs();updateBadge();notify(opt.dual?'فارسی + انگلیسی · بدون واژه‌نامه · دریافت اولیهٔ مدل دوم ۳۳ مگابایت':'فقط مدل فارسی')});
+ on('dual',()=>{if(busy)return;opt.dual=!opt.dual;resetEngine();prefs();updateBadge();notify(opt.dual?'دوزبانهٔ آزمایشی · بدون واژه‌نامه · دریافت اولیهٔ مدل دوم ۳۳ مگابایت':'فقط مدل فارسی')});
  on('compute',()=>{if(!busy)settings()})
 }
 // Smooth neighbouring language votes and snap tentative cuts to low-energy gaps.

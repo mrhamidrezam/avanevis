@@ -3,12 +3,13 @@
 <title>آوانویس | استودیوی تبدیل گفتار به متن</title>
 <meta name="theme-color" content="#6045ed"><meta name="description" content="تبدیل گفتار فارسی به متن و زیرنویس، ضبط، ویرایش و خروجی آفلاین روی دستگاه شما.">
 <link rel="icon" href="mark.svg"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon192.png">
+<link rel="preload" href="Estedad.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>try{document.documentElement.dataset.theme=localStorage.avaTheme||'light'}catch{}</script></head>
 <body>
 <div id="shade" hidden></div>
 <aside>
-<div class="brand"><img src="mark.svg" width="41" height="41" alt="">آوانویس <small>۲.۱</small><button class="mobile" id="closeSide" title="بستن"><i data-lucide="x"></i></button></div>
+<div class="brand"><img src="mark.svg" width="41" height="41" alt="">آوانویس <small>۲.۲</small><button class="mobile" id="closeSide" title="بستن"><i data-lucide="x"></i></button></div>
 <button class="primary" id="new"><i data-lucide="plus"></i> پروژهٔ جدید</button>
 <div class="row between"><b>پروژه‌های من</b><button id="folder" title="پوشهٔ جدید"><i data-lucide="folder-plus"></i></button></div>
 <label class="search"><i data-lucide="search"></i><input id="find" placeholder="جستجو در پروژه‌ها…" type="search"></label>
@@ -20,9 +21,15 @@
 <nav><button id="install" hidden><i data-lucide="download"></i> نصب</button><button id="help" title="راهنما"><i data-lucide="circle-help"></i></button><button id="theme" title="تغییر پوسته"><i data-lucide="moon"></i></button><a href="https://github.com/mrhamidrezam/avanevis" title="GitHub"><i data-lucide="github"></i></a><button id="export" class="primary"><i data-lucide="download"></i> <span>خروجی</span> <i data-lucide="chevron-down"></i></button></nav></header>
 <div class="wrap">
 <div class="row between inputs"><div id="modes"><button data-mode="mic" class="active"><i data-lucide="mic"></i> میکروفون</button><button data-mode="file"><i data-lucide="file-up"></i> فایل</button><button data-mode="screen"><i data-lucide="monitor"></i> صدای سیستم</button></div>
-<div class="row"><label class="lang"><i data-lucide="languages"></i><select id="lang" aria-label="زبان"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option><option value="ru">Русский</option><option value="uk">Українська</option></select></label><button id="dual" class="outline" aria-pressed="false" title="تشخیص ترکیبی فارسی و انگلیسی"><i data-lucide="audio-lines"></i> دوزبانه <b dir="ltr">FA + EN</b></button><button class="outline" id="quick" title="تنظیمات تشخیص"><i data-lucide="sliders-horizontal"></i></button></div></div>
+<div class="row"><label class="lang"><i data-lucide="languages"></i><select id="lang" aria-label="زبان"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option><option value="ru">Русский</option><option value="uk">Українська</option></select></label><button id="dual" class="outline" aria-pressed="false" title="تشخیص ترکیبی فارسی و انگلیسی · آزمایشی"><i data-lucide="audio-lines"></i> دوزبانه <b>آزمایشی</b></button><button class="outline" id="quick" title="تنظیمات تشخیص"><i data-lucide="sliders-horizontal"></i></button></div></div>
 <section id="studio">
 <canvas id="wave"></canvas>
+<div id="transfer" hidden>
+ <div class="row between"><b id="dlTitle" role="status"></b><strong id="dlPercent"></strong></div>
+ <div class="dlTrack"><div id="dlFill"></div></div>
+ <div class="row between metrics"><span dir="ltr" id="dlBytes"></span><span dir="ltr" id="dlRate"></span><span id="dlTime"></span></div>
+ <div class="row center"><button id="dlAction"></button><button id="dlCancel">لغو</button></div>
+</div>
 <div class="row between top"><span id="state" role="status">آمادهٔ ضبط</span><div class="row"><button id="compute" title="پردازش روی دستگاه"><i data-lucide="cpu"></i><span id="threads"></span></button><span id="clock" dir="ltr">00:00</span></div></div>
 <div class="row center ctl"><button id="record"><i data-lucide="mic"></i> شروع ضبط</button><button id="pause" hidden title="مکث"><i data-lucide="pause"></i></button><button id="cancel" hidden>لغو</button><span id="hint">یا فایل را اینجا بکشید</span></div>
 <progress hidden max="1" id="progress"></progress>
@@ -38,11 +45,11 @@
 <div class="row tools"><button id="undo" title="واگرد"><i data-lucide="undo-2"></i></button><button id="redo" title="انجام دوباره"><i data-lucide="redo-2"></i></button><button id="search" title="جستجو و جایگزینی"><i data-lucide="search"></i></button><button id="expand" title="نمای تمرکز"><i data-lucide="maximize-2"></i></button><button id="more" title="ابزارها"><i data-lucide="ellipsis"></i></button></div></div>
 <div id="replacebar" hidden><input id="query" placeholder="جستجو"><input id="by" placeholder="جایگزین"><button id="replace">جایگزینی همه</button><button id="closeSearch" title="بستن"><i data-lucide="x"></i></button></div>
 <div id="subtools" hidden><button id="substyle"><i data-lucide="palette"></i> ظاهر زیرنویس</button><button id="burn"><i data-lucide="film"></i> ساخت ویدیو</button></div>
-<div id="editor"><div id="rows"></div><div id="empty"><img alt="" src="paper.svg"><b>متن شما اینجا ظاهر می‌شود</b><span>ضبط را شروع کنید یا یک فایل صوتی یا ویدیویی انتخاب کنید.</span></div><div id="live"></div><div id="enPreview" dir="ltr"></div></div>
+<div id="editor"><div id="rows"></div><div id="empty"><div id="guide" hidden></div><img alt="" src="paper.svg"><b>متن شما اینجا ظاهر می‌شود</b><span>ضبط را شروع کنید یا یک فایل صوتی یا ویدیویی انتخاب کنید.</span></div><div id="live"></div><div id="enPreview" dir="ltr"></div></div>
 <div class="row between foot"><div class="row"><span id="stats">۰ واژه</span><span id="speed"></span><button id="review" hidden>مقایسه</button></div><div class="row"><button id="paste" title="افزودن متن"><i data-lucide="square-pen"></i> ویرایش</button><button id="copy"><i data-lucide="copy"></i> کپی متن</button></div></div>
 </section>
 <div class="row between fine"><span><i data-lucide="lock-keyhole"></i> صدا و متن شما از این دستگاه خارج نمی‌شوند.</span><a href="https://github.com/dkaraush/tinyasr" dir="ltr">TinyASR <i data-lucide="arrow-up-right"></i></a></div>
 </div></main>
 <dialog><div class="row between"><h2></h2><button id="close" title="بستن"><i data-lucide="x"></i></button></div><div id="modal"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="lucide.js"></script><script src="fflate.js"></script><script src="formats.js"></script><script src="dual.js"></script><script src="ui.js"></script></body></html>
+<script src="lucide.js"></script><script src="fflate.js"></script><script src="formats.js"></script><script src="dual.js"></script><script src="downloads.js"></script><script src="ui.js"></script></body></html>

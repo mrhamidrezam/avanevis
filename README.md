@@ -1,4 +1,4 @@
-# آوانویس ۲ · Avanevis
+# آوانویس ۲.۲ · Avanevis
 
 [استودیوی تبدیل گفتار به متن](https://mrhamidrezam.github.io/avanevis/)
 
@@ -19,7 +19,7 @@ Serve this directory with `python -m http.server 8000 --bind 127.0.0.1` and open
 
 ## Credits
 
-Adapted from [TinyASR](https://github.com/dkaraush/tinyasr) under Apache-2.0. Includes its WebAssembly builds, recognition models, TinyPar and Silero VAD. The recognition worker and audio capture are adapted for the studio, including context biasing and configurable beam width. Vazirmatn is distributed under OFL.txt. Lucide 0.468.0 and fflate 0.8.2 have their licenses in lucide-LICENSE.txt and fflate-LICENSE.txt.
+Adapted from [TinyASR](https://github.com/dkaraush/tinyasr) under Apache-2.0. Includes its WebAssembly builds, recognition models, TinyPar and Silero VAD. The recognition worker and audio capture are adapted for the studio, including context biasing and configurable beam width. The variable [Estedad](https://github.com/aminabedi68/Estedad) webfont is distributed under Estedad-OFL.txt. The legacy Vazirmatn asset is covered by OFL.txt. Lucide 0.468.0 and fflate 0.8.2 have their licenses in lucide-LICENSE.txt and fflate-LICENSE.txt.
 
 ## نسخهٔ ۲.۱
 
@@ -29,3 +29,12 @@ Adapted from [TinyASR](https://github.com/dkaraush/tinyasr) under Apache-2.0. In
 - TinyLID برای عبارت کوتاه و گفتار پیوسته خطا دارد. این ویژگی آزمایشی است و جایگزینی هر اصطلاح انگلیسی را تضمین نمی‌کند.
 
 The helper and language detection workers and TinyLID model come from the same Apache-2.0 TinyASR distribution. The bilingual orchestration, local temporal alignment and review UI run in the browser.
+
+## نسخهٔ ۲.۲
+
+فونت متغیر استعداد از خود سایت بارگذاری می‌شود. راهنمای سه‌مرحله‌ای اولین ورود از بخش راهنما هم در دسترس است. حالت دوزبانه همچنان آزمایشی است.
+
+مدل‌ها با حداکثر چهار درخواست موازی دریافت می‌شوند. دانلود را می‌توانید موقتاً متوقف کنید. اگر صفحه بسته شد، در همان مرورگر «تنظیمات و مدل‌ها» را باز کنید و «ادامه» را بزنید یا دوباره تبدیل را شروع کنید. هر قطعهٔ کامل یک مگابایتی در حافظهٔ سایت نگه داشته می‌شود و قطعه‌های نیمه‌کاره دوباره دریافت می‌شوند. پاک کردن داده‌های سایت یا کمبود فضای ذخیره‌سازی می‌تواند باعث از دست رفتن پیشرفت شود. سرعت و زمان باقی‌مانده تخمینی‌اند.
+
+When updating a model, update its exact byte count and SHA-256 in downloads.js, and version the model cache. Partial transfers use HTTP Range and a separate content-addressed cache. A server that ignores ranges falls back to a full response. No analytics or remote font calls.
+

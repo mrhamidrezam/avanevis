@@ -20,3 +20,12 @@ Serve this directory with `python -m http.server 8000 --bind 127.0.0.1` and open
 ## Credits
 
 Adapted from [TinyASR](https://github.com/dkaraush/tinyasr) under Apache-2.0. Includes its WebAssembly builds, recognition models, TinyPar and Silero VAD. The recognition worker and audio capture are adapted for the studio, including context biasing and configurable beam width. Vazirmatn is distributed under OFL.txt. Lucide 0.468.0 and fflate 0.8.2 have their licenses in lucide-LICENSE.txt and fflate-LICENSE.txt.
+
+## نسخهٔ ۲.۱
+
+- کنار زبان فارسی، «دوزبانه» را روشن کنید. موتور فارسی، مدل انگلیسی و TinyLID روی دستگاه اجرا می‌شوند. واژه‌نامهٔ شخصی در این حالت استفاده نمی‌شود. واژه‌های پیشنهادی با رنگ متفاوت مشخص می‌شوند. «مقایسه» متن اولیه را برمی‌گرداند. خروجی را پیش از استفاده بررسی کنید.
+- در روش پیش‌فرض «بازبینی انتخابی»، موتور انگلیسی بعد از ضبط بازه‌های احتمالی را بررسی می‌کند. در «پردازش موازی» هر دو موتور تمام ورودی را هم‌زمان می‌شنوند. هنگام ضبط، سطر انگلیسی موقت است. ادغام پس از پایان انجام می‌شود.
+- اگر مرورگر و سیاست‌های امنیتی آن اجازه دهند، سرویس‌ورکر با ایزوله کردن صفحه اجرای چندرشته‌ای را فعال می‌کند. اگر اولین بار تک‌رشته‌ای بود، پس از ذخیرهٔ پروژه و آماده شدن صفحهٔ آفلاین، آن را دوباره باز کنید. تنظیم «پردازش چندرشته‌ای خودکار» برای هر موتور حداکثر چهار رشته در نظر می‌گیرد. در حالت موازی بودجهٔ رشته‌ها بین دو موتور تقسیم می‌شود.
+- TinyLID برای عبارت کوتاه و گفتار پیوسته خطا دارد. این ویژگی آزمایشی است و جایگزینی هر اصطلاح انگلیسی را تضمین نمی‌کند.
+
+The helper and language detection workers and TinyLID model come from the same Apache-2.0 TinyASR distribution. The bilingual orchestration, local temporal alignment and review UI run in the browser.

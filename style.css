@@ -62,3 +62,17 @@ dialog::backdrop,#shade{background:#110d2a75;backdrop-filter:blur(4px)}#shade{in
 @media(max-width:390px){.tabs svg,#redo{display:none}#modes button{padding:7px 5px}.ctl{gap:4px}#record{min-width:130px;padding:10px 14px}}
 @media print{aside,header,.inputs,#studio,.fine,.paperhead,.foot,#media,#queue,dialog,#toast,#replacebar,#subtools,.seg button,#empty{display:none!important}main{margin:0}#paper,#editor{max-height:none;overflow:visible;border:none}.seg{break-inside:avoid}*{color:black!important;background:white!important}}
 .speaker{font-weight:700;color:var(--vio);font-size:12px;padding:6px 7px 0}.seg .stamp{font-size:12px}#studio .ctl button:disabled{opacity:.7} @media(max-width:650px){.seg .stamp{max-width:78px;white-space:normal}}
+
+#dual{padding:10px 12px;color:var(--mut);height:46px}#dual b{font:600 11px Arial;border-radius:6px;padding:4px 6px;background:var(--soft);color:var(--vio)}
+#dual[aria-pressed=true]{background:#6042df;color:white;border-color:#6042df;box-shadow:0 3px 12px #714af536}
+#dual[aria-pressed=true] b{background:#ffffff22;color:white}
+#compute{border:1px solid #ffffff26;color:#dedafc;background:#ffffff0d;padding:4px 9px;font-size:12px;min-height:30px;margin-left:8px}
+#compute svg{width:16px;height:16px;color:#82eaca}
+.engineInfo{background:var(--tint);padding:15px;border-radius:14px;display:grid;gap:8px}
+.enhanced,#review{color:var(--vio);background:var(--tint);border-radius:5px;padding:1px 3px}
+#review{padding:4px 10px}#enPreview:not(:empty){padding:8px 12px;margin-top:10px;background:var(--tint);color:var(--vio);border-radius:9px}
+#enPreview:not(:empty):before{content:"EN · ";font-weight:700}.compare{max-height:25vh;overflow:auto;background:var(--soft);padding:12px;border-radius:12px;white-space:pre-wrap;line-height:2.1}
+#state{min-width:0;overflow-wrap:anywhere}#state:before{flex:none}
+@media(max-width:1100px){#dual b{display:none}}
+@media(max-width:730px){.inputs{flex-wrap:wrap}.inputs>.row{width:100%;justify-content:space-between}#modes{flex:1;justify-content:space-around}#dual{height:39px;padding:7px 11px;flex:1}#compute{margin:0;gap:4px;padding:4px 6px}#compute svg{display:none}#clock{font-size:17px}.top{align-items:flex-start;gap:6px}#state{font-size:12px}.top .row{gap:5px}#dual b{display:block}#review{font-size:12px;padding:4px 7px}.foot .row{gap:2px}}
+@media(max-width:405px){#dual b{display:none}.foot #paste svg{display:none}}
